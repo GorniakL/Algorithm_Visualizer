@@ -25,13 +25,13 @@
         h1 { margin-top: 0; }
         label { font-weight: 600; }
 
-        input, button {
+        input, select, button {
             padding: 0.55rem 0.75rem;
             font: inherit;
             border-radius: 0.4rem;
         }
 
-        input {
+        input, select {
             box-sizing: border-box;
             width: 100%;
             margin: 0.35rem 0;
@@ -53,10 +53,16 @@
     <main>
         <h1>Algorithm Visualizer</h1>
         <form id="sortowanie">
+            <label for="algorytm">Algorytm</label>
+            <select id="algorytm">
+                <option value="{{ url_for('sortuj_babelkowo') }}">Sortowanie bąbelkowe</option>
+                <option value="{{ url_for('sortuj_przez_wstawianie') }}">Sortowanie przez wstawianie</option>
+            </select>
+
             <label for="liczby">Liczby</label>
             <input id="liczby" type="text" placeholder="np. 5, 2, 4" aria-describedby="wskazowka">
             <p id="wskazowka">Oddziel liczby przecinkami lub spacjami.</p>
-            <button id="sortuj" type="submit">Sortuj bąbelkowo</button>
+            <button id="sortuj" type="submit">Sortuj</button>
         </form>
 
         <p id="blad" role="alert"></p>

@@ -1,7 +1,9 @@
 from flask import Flask, jsonify, render_template, request
 
+from algorytmy import AlgorytmSortowania
 from dane import DaneSortowania
 from sortowanie_babelkowe import SortowanieBabelkowe
+from sortowanie_przez_wstawianie import SortowaniePrzezWstawianie
 from wizualizacja import Wizualizacja
 
 app = Flask(__name__)
@@ -9,14 +11,22 @@ app = Flask(__name__)
 
 @app.route("/")
 def strona_glowna():
-    #return "Hello World! – Algorithm Visualizer"
     return render_template("index.html")
 
 
 #obsługujemy żądanie sortowania wysłane z przeglądarki
-#400 - kod HTTP, niepoprawne żądanie
 @app.route("/api/sortowanie/babelkowe", methods=["POST"])
 def sortuj_babelkowo():
+    return _sortuj(SortowanieBabelkowe())
+
+@app.route("/api/sortowanie/wstawianie", methods=["POST"])
+def sortuj_przez_wstawianie():
+    return _sortuj(SortowaniePrzezWstawianie())
+
+
+#oba endpointy korzystają z tej samej walidacji i formatu odpowiedzi
+#400 - kod HTTP, niepoprawne żądanie
+def _sortuj(algorytm: AlgorytmSortowania):
     tresc = request.get_json(silent=True)
     if not isinstance(tresc, dict):
         return jsonify(bledy=["Podaj poprawny obiekt JSON z polem „elementy”."]), 400
@@ -30,7 +40,7 @@ def sortuj_babelkowo():
     if bledy:
         return jsonify(bledy=bledy), 400
 
-    kroki = SortowanieBabelkowe().wykonaj(dane.elementy)
+    kroki = algorytm.wykonaj(dane.elementy)
     wizualizacja = Wizualizacja(kroki, dane.elementy)
 
     #zamieniamy kroki na slowniki, a rodzaj kroku na tekst
