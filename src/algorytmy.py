@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from graf import Graf, Wierzcholek
 from krok import Krok
 
-
+#dataclass automatycznie tworzy konstruktor klasy, skraca kod
 @dataclass
 class Algorytm(ABC):
     """Przechowuje nazwę i opis algorytmu"""

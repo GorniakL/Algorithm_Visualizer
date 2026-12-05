@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Algorithm Visualizer</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 2rem 1rem;
+            font: 1rem/1.5 system-ui, sans-serif;
+            color: #09121e;
+            background: #f8fbfe;
+        }
+
+        main {
+            max-width: 34rem;
+            margin: 0 auto;
+            padding: 1.5rem;
+            background: white;
+            border: 1px solid #d9e2ec;
+            border-radius: 0.75rem;
+        }
+
+        h1 { margin-top: 0; }
+        label { font-weight: 600; }
+
+        input, button {
+            padding: 0.55rem 0.75rem;
+            font: inherit;
+            border-radius: 0.4rem;
+        }
+
+        input {
+            box-sizing: border-box;
+            width: 100%;
+            margin: 0.35rem 0;
+            border: 1px solid #677489;
+        }
+
+        button {
+            color: white;
+            background: #144ff4;
+            border: 0;
+        }
+
+        button:disabled { opacity: 0.65; }
+        #blad { color: #d5121f; }
+    </style>
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+    <main>
+        <h1>Algorithm Visualizer</h1>
+        <form id="sortowanie">
+            <label for="liczby">Liczby</label>
+            <input id="liczby" type="text" placeholder="np. 5, 2, 4" aria-describedby="wskazowka">
+            <p id="wskazowka">Oddziel liczby przecinkami lub spacjami.</p>
+            <button id="sortuj" type="submit">Sortuj bąbelkowo</button>
+        </form>
+
+        <p id="blad" role="alert"></p>
+        <div aria-live="polite">
+            <div id="wynik" hidden>
+                <p>Wynik: <strong id="posortowane"></strong></p>
+                <p>Liczba operacji: <strong id="operacje"></strong></p>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
