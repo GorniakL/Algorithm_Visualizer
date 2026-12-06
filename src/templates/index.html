@@ -46,6 +46,38 @@
 
         button:disabled { opacity: 0.65; }
         #blad { color: #d5121f; }
+
+        #slupki {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.5rem;
+            min-height: 9.5rem;
+            padding: 0.5rem 0.25rem;
+            overflow-x: auto;
+            list-style: none;
+            border-bottom: 1px solid #d9e2ec;
+        }
+
+        #slupki li {
+            flex: 0 0 2.25rem;
+            text-align: center;
+        }
+
+        .slupek {
+            display: block;
+            min-height: 0.25rem;
+            background: #144ff4;
+            border-radius: 0.25rem 0.25rem 0 0;
+        }
+
+        .slupek.wyrozniony { background: #c8661c; }
+        .slupek.docelowy { background: #15b251; }
+
+        .nawigacja-krokow {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
     </style>
     <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
@@ -66,11 +98,20 @@
         </form>
 
         <p id="blad" role="alert"></p>
-        <div aria-live="polite">
-            <div id="wynik" hidden>
+        <div id="wynik" hidden>
+            <div aria-live="polite">
                 <p>Wynik: <strong id="posortowane"></strong></p>
                 <p>Liczba operacji: <strong id="operacje"></strong></p>
             </div>
+            <section aria-labelledby="naglowek-krokow">
+                <h2 id="naglowek-krokow">Podgląd kroków</h2>
+                <p id="opis-kroku" role="status"></p>
+                <ul id="slupki" aria-label="Wartości w aktualnym kroku" tabindex="0"></ul>
+                <div class="nawigacja-krokow">
+                    <button id="poprzedni-krok" type="button" disabled>Poprzedni krok</button>
+                    <button id="nastepny-krok" type="button" disabled>Następny krok</button>
+                </div>
+            </section>
         </div>
     </main>
 </body>
