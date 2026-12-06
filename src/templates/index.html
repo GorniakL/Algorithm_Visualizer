@@ -94,6 +94,9 @@
             <label for="liczby">Liczby</label>
             <input id="liczby" type="text" placeholder="np. 5, 2, 4" aria-describedby="wskazowka">
             <p id="wskazowka">Oddziel liczby przecinkami lub spacjami.</p>
+            <button id="generuj-losowe" type="button" data-url="{{ url_for('generuj_losowe_dane') }}">
+                Generuj losowe liczby
+            </button>
             <button id="sortuj" type="submit">Sortuj</button>
         </form>
 

@@ -4,6 +4,7 @@ from algorytmy import AlgorytmSortowania
 from dane import DaneSortowania
 from sortowanie_babelkowe import SortowanieBabelkowe
 from sortowanie_przez_wstawianie import SortowaniePrzezWstawianie
+from tworzenie_danych_sortowania import TworzenieDanychSortowania
 from wizualizacja import Wizualizacja
 
 app = Flask(__name__)
@@ -12,6 +13,12 @@ app = Flask(__name__)
 @app.route("/")
 def strona_glowna():
     return render_template("index.html")
+
+
+@app.route("/api/dane/losowe", methods=["GET"])
+def generuj_losowe_dane():
+    dane = TworzenieDanychSortowania.wygenerujLosowe(10)
+    return jsonify(elementy=dane.elementy)
 
 
 #obsługujemy żądanie sortowania wysłane z przeglądarki

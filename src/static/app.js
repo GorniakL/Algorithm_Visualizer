@@ -2,6 +2,7 @@ const formularz = document.getElementById("sortowanie");
 const wyborAlgorytmu = document.getElementById("algorytm");
 const pole = document.getElementById("liczby");
 const przycisk = document.getElementById("sortuj");
+const przyciskGeneruj = document.getElementById("generuj-losowe");
 const blad = document.getElementById("blad");
 const wynik = document.getElementById("wynik");
 const posortowane = document.getElementById("posortowane");
@@ -19,6 +20,8 @@ let numerKroku = 0;
 function wyczyscWynik() {
     wynik.hidden = true;
     blad.textContent = "";
+    posortowane.textContent = "";
+    operacje.textContent = "";
     przebiegSortowania = null;
     numerKroku = 0;
     slupki.replaceChildren();
@@ -89,11 +92,49 @@ function pokazKrok(numer) {
 poprzedniKrok.addEventListener("click", () => pokazKrok(numerKroku - 1));
 nastepnyKrok.addEventListener("click", () => pokazKrok(numerKroku + 1));
 
-wyborAlgorytmu.addEventListener("change", () => {
-    wyczyscWynik();
-    //anulujemy żądanie po zmianie wyboru, żeby stary wynik nie wrócił
+//anulujemy sortowanie, żeby jego odpowiedź nie przywróciła starego wyniku
+function anulujSortowanie() {
     if (aktywneZadanie !== null) {
         aktywneZadanie.abort();
+        aktywneZadanie = null;
+    }
+}
+
+//jeśli zmieni się algorytm, czyścimy wynik i anulujemy sortowanie
+wyborAlgorytmu.addEventListener("change", () => {
+    wyczyscWynik();
+    anulujSortowanie();
+    przycisk.disabled = przyciskGeneruj.disabled;
+});
+
+//generujemy losowe liczby po kliknięciu przycisku
+//generujemy losowe liczby po kliknięciu przycisku
+przyciskGeneruj.addEventListener("click", async () => {
+    wyczyscWynik();
+    anulujSortowanie();
+
+    przyciskGeneruj.disabled = true;
+    przycisk.disabled = true;
+
+    try {
+        //pobieramy losowe liczby z Flaska
+        const odpowiedz = await fetch("/api/dane/losowe", {
+            cache: "no-store"
+        });
+
+        if (!odpowiedz.ok) {
+            throw new Error("Błąd serwera");
+        }
+
+        //wpisujemy otrzymane liczby do pola tekstowego
+        const dane = await odpowiedz.json();
+        pole.value = dane.elementy.join(", ");
+
+    } catch {
+        blad.textContent = "Nie udało się wygenerować liczb.";
+    } finally {
+        przyciskGeneruj.disabled = false;
+        przycisk.disabled = false;
     }
 });
 
@@ -151,7 +192,10 @@ formularz.addEventListener("submit", async (zdarzenie) => {
             blad.textContent = "Nie udało się pobrać wyniku. Spróbuj ponownie.";
         }
     } finally {
-        aktywneZadanie = null;
-        przycisk.disabled = false;
+        //tylko bieżące sortowanie może odblokować przycisk
+        if (aktywneZadanie === kontroler) {
+            aktywneZadanie = null;
+            przycisk.disabled = false;
+        }
     }
 });
