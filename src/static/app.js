@@ -40,31 +40,33 @@ function pokazKrok(numer) {
 
     //krok 0 pokazuje stan początkowy, a tablica kroków zaczyna się od kroku 1
     let stan;
-    let elementy;
+    let indeksyKroku;
     let rodzaj;
     if (numer === 0) {
         stan = przebiegSortowania.stanPoczatkowy;
-        elementy = [];
+        indeksyKroku = [];
         rodzaj = "Stan początkowy";
     } else {
         const krok = przebiegSortowania.kroki[numer - 1];
         stan = krok.stan;
-        elementy = krok.elementy;
+        indeksyKroku = krok.elementy;
         rodzaj = krok.rodzaj;
     }
 
+    //bierzemy maksymalną liczbę, żeby ustalić proporcje wysokości słupków
     //trzy kropki przekazują liczby z tablicy jako osobne argumenty Math.max
     const maksimum = Math.max(...przebiegSortowania.stanPoczatkowy);
 
     //przy wstawieniu drugi indeks wskazuje nową pozycję przeniesionej liczby
     let celWstawienia = -1;
     if (rodzaj === "WSTAWIENIE") {
-        celWstawienia = elementy[1];
+        celWstawienia = indeksyKroku[1];
     }
 
     //rysujemy słupki i wyróżniamy pozycje objęte operacją
     slupki.replaceChildren();
     for (const [indeks, liczba] of stan.entries()) {
+        //tworzymy elementy <li> i <span> w html dla każdego słupka
         const pozycja = document.createElement("li");
         const slupek = document.createElement("span");
         slupek.className = "slupek";
@@ -73,7 +75,7 @@ function pokazKrok(numer) {
 
         if (indeks === celWstawienia) {
             slupek.classList.add("docelowy");
-        } else if (elementy.includes(indeks)) {
+        } else if (indeksyKroku.includes(indeks)) {
             slupek.classList.add("wyrozniony");
         }
         pozycja.append(slupek, liczba.toString());
@@ -83,7 +85,7 @@ function pokazKrok(numer) {
     //aktualizujemy opis i blokujemy przyciski na granicach
     opisKroku.textContent = `Krok ${numer} z ${przebiegSortowania.kroki.length} · ${rodzaj}`;
     if (rodzaj === "WSTAWIENIE") {
-        opisKroku.textContent += ` · z pozycji ${elementy[0] + 1} na ${elementy[1] + 1}`;
+        opisKroku.textContent += ` · z pozycji ${indeksyKroku[0] + 1} na ${indeksyKroku[1] + 1}`;
     }
     poprzedniKrok.disabled = numer === 0;
     nastepnyKrok.disabled = numer === przebiegSortowania.kroki.length;
@@ -107,7 +109,6 @@ wyborAlgorytmu.addEventListener("change", () => {
     przycisk.disabled = przyciskGeneruj.disabled;
 });
 
-//generujemy losowe liczby po kliknięciu przycisku
 //generujemy losowe liczby po kliknięciu przycisku
 przyciskGeneruj.addEventListener("click", async () => {
     wyczyscWynik();
@@ -138,7 +139,7 @@ przyciskGeneruj.addEventListener("click", async () => {
     }
 });
 
-//obsługujemy wysłanie formularza po kliknięciu przycisku
+//obsługujemy sortowanie po wysłaniu formularza
 formularz.addEventListener("submit", async (zdarzenie) => {
     zdarzenie.preventDefault();
     if (przycisk.disabled) {
@@ -146,24 +147,18 @@ formularz.addEventListener("submit", async (zdarzenie) => {
     }
     wyczyscWynik();
 
-    //rozdzielamy tekst po przecinkach i białych znakach
-    const fragmenty = pole.value.split(/[\s,]+/).filter(Boolean);
-    //sprawdzamy, czy wszystkie fragmenty są liczbami całkowitymi
-    if (fragmenty.some((fragment) => !/^[+-]?\d+$/.test(fragment))) {
-        blad.textContent = "Wpisz liczby całkowite oddzielone przecinkami lub spacjami.";
-        return;
-    }
-    const elementy = fragmenty.map(Number);
+    const tekst = pole.value;
 
     przycisk.disabled = true;
+    //kontroler pozwala anulować fetch, jeśli użytkownik wyśle formularz ponownie
     const kontroler = new AbortController();
     aktywneZadanie = kontroler;
-    //wysyłamy liczby do Flaska
+    //wysyłamy tekst do Flaska
     try {
         const odpowiedz = await fetch(wyborAlgorytmu.value, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ elementy }),
+            body: JSON.stringify({tekst}),
             signal: kontroler.signal,
         });
         const dane = await odpowiedz.json();

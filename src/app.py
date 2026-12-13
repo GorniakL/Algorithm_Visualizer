@@ -1,7 +1,6 @@
 from flask import Flask, jsonify, render_template, request
 
 from algorytmy import AlgorytmSortowania
-from dane import DaneSortowania
 from sortowanie_babelkowe import SortowanieBabelkowe
 from sortowanie_przez_wstawianie import SortowaniePrzezWstawianie
 from tworzenie_danych_sortowania import TworzenieDanychSortowania
@@ -11,7 +10,7 @@ app = Flask(__name__)
 
 
 @app.route("/")
-def strona_glowna():
+def wyswietl_strone_glowna():
     return render_template("index.html")
 
 
@@ -31,18 +30,21 @@ def sortuj_przez_wstawianie():
     return _sortuj(SortowaniePrzezWstawianie())
 
 
-#oba endpointy korzystają z tej samej walidacji i formatu odpowiedzi
 #400 - kod HTTP, niepoprawne żądanie
 def _sortuj(algorytm: AlgorytmSortowania):
     tresc = request.get_json(silent=True)
     if not isinstance(tresc, dict):
-        return jsonify(bledy=["Podaj poprawny obiekt JSON z polem „elementy”."]), 400
+        return jsonify(bledy=["Podaj poprawny obiekt JSON z polem „tekst”."]), 400
 
-    elementy = tresc.get("elementy")
-    if not isinstance(elementy, list):
-        return jsonify(bledy=["Pole „elementy” musi być listą."]), 400
+    tekst = tresc.get("tekst")
+    if not isinstance(tekst, str):
+        return jsonify(bledy=["Pole „tekst” musi być napisem."]), 400
 
-    dane = DaneSortowania(elementy)
+    try:
+        dane = TworzenieDanychSortowania.utworzZTekstu(tekst)
+    except ValueError as blad:
+        return jsonify(bledy=[str(blad)]), 400
+
     bledy = dane.waliduj()
     if bledy:
         return jsonify(bledy=bledy), 400

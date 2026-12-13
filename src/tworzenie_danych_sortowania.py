@@ -10,7 +10,7 @@ from dane import DaneSortowania
 class TworzenieDanychSortowania:
     #metoda statyczna nie wymaga utworzenia obiektu tej klasy do jej wywołania
     @staticmethod
-    def zTekstu(tekst: str) -> DaneSortowania:
+    def utworzZTekstu(tekst: str) -> DaneSortowania:
         """Tworzy dane z tekstu, w którym liczby oddzielono przecinkami lub spacjami
         Zgłasza ValueError, jeśli któryś fragment nie jest liczbą całkowitą
         """
